@@ -1,0 +1,66 @@
+# PdfCraft: a multi-org, agent-native PDF workspace built on storytold/pdfcraft.
+# Built first as Pagewell (vijayakrishnans/pagewell, history/pagewell-prompt.md), then moved
+# into the Fruit.work suite as two products, fruit-core and fruit-pdf (prompt.md).
+# Adopted into factory-ops on 2026-12-07 mid-build (phases/adopt.md): it resumes in phase "build".
+
+name: Fruit PDF (PdfCraft)
+slug: pdfcraft
+enabled: true
+kind: move
+upstream: storytold/pdfcraft@v0.22.0
+phase: build
+
+orun:
+  account: openproduct-k3vfwcch
+  account_ws: ws_K3VFWCCH
+  baseline: cirrus-baseline@baseline-v29      # v28 was requested; the registry resolved it to v29
+  connections:
+    cloudflare: fruitwork                     # int_2ea7aaffee4f43588426e5b3a75ce2ad, account-shared
+    github: fruitwork                         # int_b5198f3b8bb44a59b350fa4457bf8ea3, Orunbase App on the fruitwork org
+    supabase: null
+
+products:
+  - repo: fruitwork/fruit-core
+    workspace: fruit-core
+    workspace_id: ws_M2C17MFJ
+    epic: fruit-core-suite-platform
+    cluster: FC
+    status_file: specs/epics/fruit-core-suite-platform/IMPLEMENTATION-STATUS.md
+    waiting_file: WAITING.md
+  - repo: fruitwork/fruit-pdf
+    workspace: fruit-pdf
+    workspace_id: ws_PZ26XB18
+    epic: fruit-pdf-app
+    cluster: FP
+    status_file: specs/epics/fruit-pdf-app/IMPLEMENTATION-STATUS.md
+    waiting_file: WAITING.md
+
+# The first build, kept running until its owner retires it. Tracked read-only for history:
+# the watchdog never fires sessions for it.
+history:
+  - repo: vijayakrishnans/pagewell
+    workspace_id: ws_52SNF622
+    account: openproduct-6ny98czp
+    epic: pagewell-pdf-workspace
+    cluster: PW
+    status_file: specs/epics/pagewell-pdf-workspace/IMPLEMENTATION-STATUS.md
+    final_ref: d0dcc90                        # PW-117, 2026-12-02
+    note: PW0–PW10 done; PW11 left a domain, an email provider and a signed-in prod smoke. Superseded by the Fruit move.
+
+slack:
+  agent: "PdfCraft Factory"
+  agent_id: null                              # prj_…, once approved (README "Setup", step 3)
+  channel: C0CM6KX9QBD
+  channel_name: "#openproduct-pagewell"       # existing channel, created 2026-11-27
+
+openproduct:
+  list: true
+  slug: null                                  # not listed yet: phase "build" adoption item A3 (phases/adopt.md)
+  live_url: https://fruit.work
+
+launch:
+  producthunt: true
+  linkedin: [U0A810X8SGL, U0C7F3T29M1]        # Rahul, Vijay
+
+budget:
+  sessions_per_week: 14

@@ -1,0 +1,42 @@
+# Settings shared by every initiative. Each initiative's own settings are in
+# initiatives/<slug>/initiative.yaml.
+
+name: Factory Ops
+timezone: Asia/Kolkata
+
+slack:
+  # The agent that posts run summaries and owns the canonical state (shared/state.md).
+  summary_agent: "Factory Ops"
+  summary_agent_id: null          # prj_… once the agent is approved (README "Setup", step 3)
+  summary_channel: null           # #factory-runs (C…), once created (README "Setup", step 2)
+  approvers:
+    - U0A810X8SGL                 # Rahul Varghese
+    - U0CHWTC4N11                 # Irine Linson
+    - U0C7F3T29M1                 # Vijayakrishnan
+
+# Claude scheduled tasks that GitHub Actions fires (fire.yml, watchdog.yml). Each workflow reads
+# its token from the repository secret named here; the token is never in this file.
+routines:
+  builder:                        # runs phases 2, 3 and 4 for one initiative (phases/*.md)
+    id: null                      # trig_… (README "Setup", step 4)
+    token_secret: FACTORY_ROUTINE_TOKEN
+  watchdog:                       # reviews initiatives that need attention (phases/watchdog.md)
+    id: null
+    token_secret: FACTORY_ROUTINE_TOKEN
+
+limits:
+  max_concurrent_builds: 3        # build sessions running at once, across initiatives
+  build_session_hours: 4          # a build session stops itself after this and hands off
+  stall_hours: 24                 # no merged PR or finished task for this long = stalled
+  waiting_escalate_days: 3        # a human item open this long is raised in the summary channel
+  refire_before_asking: 2         # stalled refires in a row before a person is asked instead
+
+phases:                           # the only values `phase` may take (shared/state.md §2)
+  - drafted
+  - initialize
+  - build
+  - complete
+  - launch
+  - done
+  - paused
+  - abandoned

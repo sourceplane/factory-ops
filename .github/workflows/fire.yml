@@ -1,0 +1,76 @@
+name: fire
+
+# Starts one Claude session for one initiative and phase, through the "Factory builder" scheduled
+# task (factory.yaml routines.builder). Sessions call this to hand off to the next session:
+#   gh workflow run fire.yml -R sourceplane/factory-ops -f initiative=<slug> -f phase=build -f reason=handoff
+# The routine token lives only in the FACTORY_ROUTINE_TOKEN secret; no session ever sees it.
+on:
+  workflow_dispatch:
+    inputs:
+      initiative:
+        description: "Folder under initiatives/"
+        required: true
+      phase:
+        description: "Runbook to run"
+        required: true
+        type: choice
+        options: [build, complete, launch, adopt]
+      reason:
+        description: "Why: handoff | watchdog-refire | manual | adopt"
+        required: false
+        default: manual
+
+concurrency:
+  group: fire-${{ inputs.initiative }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  fire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyyaml
+      - id: cfg
+        env:
+          SLUG: ${{ inputs.initiative }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import os, sys, yaml
+          slug = os.environ["SLUG"]
+          path = f"initiatives/{slug}/initiative.yaml"
+          if slug.startswith("_") or not os.path.exists(path):
+              print(f"::error::No initiative folder named '{slug}'", file=sys.stderr); sys.exit(1)
+          cfg = yaml.safe_load(open(path))
+          if not cfg.get("enabled"):
+              print(f"::error::{slug} is not enabled", file=sys.stderr); sys.exit(1)
+          rid = (yaml.safe_load(open("factory.yaml")).get("routines") or {}).get("builder", {}).get("id")
+          if not rid:
+              print("::error::factory.yaml routines.builder.id is not set (README Setup)", file=sys.stderr); sys.exit(1)
+          print(f"routine={rid}")
+          EOF
+      - name: Fire the builder session
+        env:
+          ROUTINE_FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/${{ steps.cfg.outputs.routine }}/fire
+          ROUTINE_FIRE_TOKEN: ${{ secrets.FACTORY_ROUTINE_TOKEN }}
+          SLUG: ${{ inputs.initiative }}
+          PHASE: ${{ inputs.phase }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          text=$(printf 'initiative: %s\nphase: %s\nreason: %s\nsource: github-actions run %s' \
+            "$SLUG" "$PHASE" "$REASON" "$GITHUB_RUN_ID")
+          body=$(jq -n --arg t "$text" '{text: $t}')
+          token=$(printf '%s' "$ROUTINE_FIRE_TOKEN" | tr -d '[:space:]')
+          # No retries on purpose: each successful call starts a new session.
+          resp=$(curl --fail-with-body -sS -X POST "$ROUTINE_FIRE_URL" \
+            -H "Authorization: Bearer $token" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          url=$(echo "$resp" | jq -r '.claude_code_session_url // empty')
+          # session_link.py reads this line from the job log.
+          echo "CLAUDE_SESSION_URL=$url"
+          echo "$SLUG · $PHASE · $REASON · [Claude session]($url)" >> "$GITHUB_STEP_SUMMARY"

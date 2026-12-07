@@ -1,0 +1,65 @@
+name: watchdog
+
+# Every day at 09:13 IST: snapshot every initiative from its product repos (no Claude), and start
+# the watchdog session only when something is waiting, stalled, finished but not advanced, or
+# unreadable, or on Mondays for the weekly summary. phases/watchdog.md says what the session does.
+on:
+  schedule:
+    - cron: "43 3 * * *"          # 03:43 UTC = 09:13 IST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Start the watchdog session even if everything is moving"
+        type: boolean
+        default: false
+
+concurrency:
+  group: factory-watchdog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyyaml
+      - id: progress
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_READ_TOKEN || github.token }}   # read access to private product repos, if any
+        run: |
+          python3 scripts/progress.py --github-output > progress.json
+          cat progress.json >> "$GITHUB_STEP_SUMMARY"
+      - id: due
+        env:
+          COUNT: ${{ steps.progress.outputs.count }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          monday=$([ "$(TZ=Asia/Kolkata date +%u)" = "1" ] && echo true || echo false)
+          if [ "$COUNT" != "0" ] || [ "$FORCE" = "true" ] || [ "$monday" = "true" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          rid=$(python3 -c "import yaml;print((yaml.safe_load(open('factory.yaml')).get('routines') or {}).get('watchdog',{}).get('id') or '')")
+          echo "routine=$rid" >> "$GITHUB_OUTPUT"
+      - name: Fire the watchdog session
+        if: steps.due.outputs.run == 'true' && steps.due.outputs.routine != ''
+        env:
+          ROUTINE_FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/${{ steps.due.outputs.routine }}/fire
+          ROUTINE_FIRE_TOKEN: ${{ secrets.FACTORY_ROUTINE_TOKEN }}
+        run: |
+          snapshot=$(jq -c '[.[] | {slug, phase, class, hours_since_merge, milestones, waiting: [.waiting[].id]}]' progress.json)
+          text=$(printf 'phase: watchdog\nsnapshot: %s\nsource: github-actions run %s' "$snapshot" "$GITHUB_RUN_ID")
+          body=$(jq -n --arg t "$text" '{text: $t}')
+          token=$(printf '%s' "$ROUTINE_FIRE_TOKEN" | tr -d '[:space:]')
+          resp=$(curl --fail-with-body -sS -X POST "$ROUTINE_FIRE_URL" \
+            -H "Authorization: Bearer $token" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          url=$(echo "$resp" | jq -r '.claude_code_session_url // empty')
+          echo "CLAUDE_SESSION_URL=$url"
+          echo "watchdog · [Claude session]($url)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Routine not configured
+        if: steps.due.outputs.run == 'true' && steps.due.outputs.routine == ''
+        run: echo "::warning::factory.yaml routines.watchdog.id is not set; the snapshot is in the job summary only"

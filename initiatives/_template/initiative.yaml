@@ -1,0 +1,50 @@
+# Copy this folder to initiatives/<slug>/ (or run scripts/new_initiative.py) and fill it in.
+# Folders starting with "_" are never run. This file is the single source for the values in
+# prompt.md's "0. Inputs" table: scripts/render_prompt.py writes them there, and
+# scripts/validate.py fails a pull request when the two disagree.
+
+name: My Product
+slug: my-product                  # lowercase, hyphens; the folder name
+enabled: true
+kind: new                         # new | port | move
+upstream: null                    # e.g. owner/repo@ref for a port
+phase: drafted                    # drafted | initialize | build | complete | launch | done | paused | abandoned
+                                  # The datastore is the live value (shared/state.md); this is the
+                                  # value when the folder was last edited, for people and CI.
+
+orun:
+  account: null                   # e.g. openproduct-k3vfwcch. An "openproduct-…" account lists the product on openproduct.live
+  account_ws: null                # ws_… of the account
+  baseline: null                  # e.g. cirrus-baseline@baseline-v29, or null to start without one
+  connections:
+    cloudflare: null              # connection name, e.g. fruitwork
+    github: null
+    supabase: null
+
+# One entry per product repo. Each has its own Orunbase workspace and epic.
+products:
+  - repo: owner/my-product
+    workspace: my-product         # slug; workspace_id is filled in by phase 1
+    workspace_id: null
+    epic: my-product-epic         # specs/epics/<epic>/ in the repo
+    cluster: MP                   # milestone code
+    status_file: specs/epics/my-product-epic/IMPLEMENTATION-STATUS.md
+    waiting_file: WAITING.md
+
+slack:
+  agent: "My Product Factory"     # the initiative's agentdesk agent (shared/slack.md)
+  agent_id: null                  # prj_…, filled in by phase 1
+  channel: null                   # C…, filled in by phase 1
+  channel_name: null              # e.g. #openproduct-my-product
+
+openproduct:
+  list: false                     # true on an openproduct account
+  slug: null                      # the listing's slug, filled in by phase 1
+  live_url: null
+
+launch:
+  producthunt: true
+  linkedin: [U0A810X8SGL]         # whose LinkedIn gets a drafted post (Slack ids of approvers)
+
+budget:
+  sessions_per_week: 14           # build sessions; the watchdog pauses an initiative over budget without a new milestone

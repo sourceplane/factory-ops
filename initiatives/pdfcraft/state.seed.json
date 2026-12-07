@@ -1,0 +1,158 @@
+{
+  "slug": "pdfcraft",
+  "phase": "build",
+  "status": "waiting",
+  "health": "atRisk",
+  "products": [
+    {
+      "repo": "fruitwork/fruit-core",
+      "workspace_id": "ws_M2C17MFJ",
+      "epic": "fruit-core-suite-platform",
+      "head": "13ef942",
+      "last_merge_at": "2026-12-06T15:43:14+05:30",
+      "milestones": {
+        "done": [
+          "FC0",
+          "FC1",
+          "FC3",
+          "FC4",
+          "FC5",
+          "FC7",
+          "FC9"
+        ],
+        "in_progress": [
+          "FC2",
+          "FC6",
+          "FC8",
+          "FC10"
+        ],
+        "todo": []
+      }
+    },
+    {
+      "repo": "fruitwork/fruit-pdf",
+      "workspace_id": "ws_PZ26XB18",
+      "epic": "fruit-pdf-app",
+      "head": "92f9357",
+      "last_merge_at": "2026-12-06T15:43:17+05:30",
+      "milestones": {
+        "done": [
+          "FP0",
+          "FP1",
+          "FP2",
+          "FP5"
+        ],
+        "in_progress": [
+          "FP3",
+          "FP7"
+        ],
+        "todo": [
+          "FP4",
+          "FP6",
+          "FP8"
+        ]
+      }
+    }
+  ],
+  "waiting": [
+    {
+      "id": "fruit-core:W1",
+      "what": "push the contracts-v0.1.0 … v0.6.0 release tags (the session proxy refuses tag pushes)",
+      "blocks": "FC2, fruit-pdf npm installs",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "fruit-core:W2",
+      "what": "fix local Rust/wasm builds on the owner's Mac (Homebrew cargo, wasm-bindgen, docker)",
+      "blocks": "nothing in cloud sessions (they install the toolchain)",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "fruit-core:W4",
+      "what": "the orun/compliance check never reports: set repository link enforcement per workspace and check the orun-cloud App's Checks permission on the fruitwork org",
+      "blocks": "nothing (PRs merge on the other green checks plus orun pr check)",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "fruit-core:W8",
+      "what": "create CLOUDFLARE_DOMAIN_TOKEN (zone fruit.work) and set it with orun secrets set",
+      "blocks": "FC6 hostnames and the .fruit.work cookie, then FP3 part #12",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "fruit-core:W9",
+      "what": "create a Polar one-time product per credit pack and give its stage product id",
+      "blocks": "FC8 top-ups",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "fruit-core:W10",
+      "what": "create a prod smoke org and API key; add FRUIT_SMOKE_KEY and FRUIT_SMOKE_ORG to repo secrets",
+      "blocks": "FC10 signed-in prod smoke",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "fruit-pdf:W3",
+      "what": "delete the baseline's leftover fruit-pdf platform workers on Cloudflare",
+      "blocks": "nothing (housekeeping)",
+      "owner": "human",
+      "since": "2026-12-05"
+    },
+    {
+      "id": "factory:A3",
+      "what": "link a Fruit workspace on openproduct.live and create the listing (needs the 10-minute listing grant, local session)",
+      "blocks": "openproduct.live milestone updates",
+      "owner": "human+local",
+      "since": "2026-12-07"
+    }
+  ],
+  "next": [
+    "FP3: finish jobs and tools through core (part #12 waits on FC6/W8; the rest can proceed)",
+    "FP4: e-sign on Fruit (new signing ID, envelopes in the pdf D1)",
+    "FP6: app pages (Envelopes, Tools)",
+    "FC8: finish credits once W9 lands",
+    "FP7: parity — sign 43, mcp-jobs 24, jobs 22 after FP3/FP4",
+    "FC10, FP8: prod and close"
+  ],
+  "last_session": {
+    "kind": "build",
+    "url": null,
+    "started": null,
+    "ended": "2026-12-06T15:43:17+05:30",
+    "outcome": "tasks minted in both workspaces (FC-12, FP-9); ended waiting on human items"
+  },
+  "openproduct": {
+    "slug": null,
+    "milestones_reported": []
+  },
+  "phase_history": [
+    {
+      "phase": "initialize",
+      "at": "2026-11-27",
+      "note": "Pagewell bootstrapped (history)"
+    },
+    {
+      "phase": "build",
+      "at": "2026-11-27",
+      "note": "Pagewell PW0–PW10"
+    },
+    {
+      "phase": "build",
+      "at": "2026-12-04",
+      "note": "move to Fruit: fruit-core + fruit-pdf"
+    },
+    {
+      "phase": "build",
+      "at": "2026-12-07",
+      "note": "adopted into factory-ops"
+    }
+  ],
+  "updated_at": "2026-12-07T23:59:00+05:30",
+  "source": "factory-ops adoption (phases/adopt.md), read from both repos' IMPLEMENTATION-STATUS.md and WAITING.md at the heads above"
+}
